@@ -4,7 +4,7 @@ let sourceZip,sourceXML,sourceParts=[];
 function draft(name,i,overrideMaterial=null){
  const upper=String(name||"").toUpperCase();
  const clean=String(name||"").trim().replace(/\s+/g," ");
- const match=(rules)=>rules.find(([words])=>words.some(word=>upper.includes(word)));
+ const match=(rules)=>rules.flatMap(rule=>rule[0].filter(word=>upper.includes(word)).map(word=>({rule,length:word.length}))).sort((a,b)=>b.length-a.length)[0]?.rule;
  const materialRule=match(RULEDATA.MATERIAL_RULES);
  const functionRule=match(RULEDATA.FUNCTION_RULES);
  const material=overrideMaterial!==null?overrideMaterial:(materialRule?materialRule[1]:"");
