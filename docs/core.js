@@ -7,14 +7,15 @@ function draft(name,i){
  const match=(rules)=>rules.find(([words])=>words.some(word=>upper.includes(word)));
  const materialRule=match(RULEDATA.MATERIAL_RULES);
  const functionRule=match(RULEDATA.FUNCTION_RULES);
- const material=materialRule?materialRule[1]:"belum dapat dipastikan";
- const fn=functionRule?functionRule[1]:"";
- if(!fn)return [material,""];
+ const material=materialRule?materialRule[1]:"";
+ const fn=functionRule?functionRule[1]:"menjadi bagian dari unit sesuai jenis komponennya";
+ const materialText=material
+  ? `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem.`
+  : `Komponen ini digunakan untuk mendukung fungsi operasional sesuai jenis part-nya.`;
  const options=[
-  `Komponen ini terbuat dari material ${material}. ${clean} ini digunakan untuk ${fn} selama operasional.`,
-  `${clean} berbahan ${material} dan berfungsi untuk ${fn} selama operasional.`,
-  `Terbuat dari material ${material}, part ini digunakan untuk ${fn} selama operasional.`,
-  `Material ${material} digunakan pada komponen ini. Fungsinya untuk ${fn} selama operasional.`
+  `${materialText} ${clean} ini berfungsi untuk ${fn} selama operasional.`,
+  `${clean} ini terbuat dari material ${material||"yang sesuai dengan jenis part"} dan dirancang untuk mendukung fungsi operasional. Dalam unit, part ini berfungsi untuk ${fn} selama operasional.`,
+  `Sebagai bagian dari unit, ${clean} menggunakan material ${material||"yang sesuai dengan jenis part"}. Fungsinya untuk ${fn} selama operasional.`
  ];
  return [material,options[i%options.length]];
 }
