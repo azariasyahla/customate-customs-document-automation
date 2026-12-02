@@ -9,6 +9,9 @@ const RULEDATA={
  ],
  "FUNCTION_RULES":[
   [["CYLINDER O/H KIT"],"mendukung perawatan atau perbaikan cylinder melalui komponen dalam satu kit","paket komponen pendukung cylinder","komponen di dalamnya membantu pekerjaan pada cylinder"],
+  [["CYLINDER"],"mendukung gerakan komponen melalui pergerakan cylinder","komponen yang membantu menggerakkan bagian terkait","bagian yang terhubung dapat bergerak dengan bantuan cylinder"],
+  [["SHOE SUB-ASSY"],"menjadi bagian shoe yang tergabung dalam satu sub-assembly","bagian shoe pada suatu rakitan","komponen ini tersusun bersama bagian lain dalam sub-assembly"],
+  [["RUBBER"],"menjadi bagian berbahan karet pada susunan komponen","elemen karet pada rakitan part","bagian rubber ini menjadi salah satu komponen pada susunan tersebut"],
   [["MAGNETIC SENSOR"],"mendeteksi keberadaan atau perubahan medan magnet di sekitarnya","sensor pendeteksi medan magnet","perubahan medan magnet dapat dikenali melalui komponen sensor ini"],
   [["PART KIT BRAKE"],"mendukung pengereman melalui paket part yang berkaitan dengan bagian rem","paket komponen pendukung pengereman","komponen dalam kit digunakan pada bagian rem sesuai fungsi dasarnya"],
   [["SEAL KIT"],"merapatkan celah antarpermukaan menggunakan satu set komponen penyegel","paket komponen seal untuk sambungan","seal di dalam kit membantu menutup celah dan membatasi kebocoran"],
