@@ -8,16 +8,15 @@ function draft(name,i,overrideMaterial=null){
  const materialRule=match(RULEDATA.MATERIAL_RULES);
  const functionRule=match(RULEDATA.FUNCTION_RULES);
  const material=overrideMaterial!==null?overrideMaterial:(materialRule?materialRule[1]:"");
- const fn=functionRule?functionRule[1]:`menjadi bagian dari unit sesuai jenis komponennya`;
- const context=functionRule?functionRule[2]:`komponen ini mendukung operasional unit sesuai perannya`;
- const options=material?[
-  `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem. ${clean} ini berfungsi untuk ${fn}, sehingga ${context} selama operasional.`,
-  `${clean} terbuat dari material ${material} dan dirancang untuk mendukung fungsi operasional. Komponen ini berfungsi untuk ${fn}; perannya membantu ${context}.`,
-  `Material ${material} digunakan pada ${clean} untuk mendukung fungsi operasional. Secara umum, part ini berfungsi untuk ${fn}, sehingga ${context}.`
- ]:[
-  `${clean} merupakan bagian dari unit yang mendukung fungsi operasional. Part ini berfungsi untuk ${fn}, sehingga ${context} selama operasional.`,
-  `Sebagai bagian dari unit, ${clean} berfungsi untuk ${fn}. Perannya membantu ${context} selama operasional.`,
-  `${clean} digunakan sebagai komponen operasional. Fungsi dasarnya adalah ${fn}, dengan peran ${context}.`
+ const fn=functionRule?functionRule[1]:`mendukung fungsi dasar sebagai komponen ${clean}`;
+ const context=functionRule?functionRule[2]:`peran komponen ini mendukung penggunaan unit selama operasional`;
+ const materialText=material
+  ? `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem.`
+  : `${clean} merupakan komponen yang digunakan dalam operasional unit.`;
+ const options=[
+  `${materialText} ${clean} ini berfungsi untuk ${fn}, sehingga ${context}.`,
+  `${materialText} Dalam penggunaannya, ${clean} berfungsi untuk ${fn}; peran ini membantu ${context}.`,
+  `${materialText} Secara umum, ${clean} berfungsi untuk ${fn}, dengan peran ${context}.`
  ];
  return [material,options[i%options.length]];
 }
