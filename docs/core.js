@@ -11,10 +11,10 @@ function draft(name,i){
  const fn=functionRule?functionRule[1]:"";
  if(!fn)return [material,""];
  const options=[
-  `Komponen ini terbuat dari material ${material} dan digunakan untuk ${fn} selama operasional.`,
-  `${clean} berbahan ${material}, dengan fungsi dasar untuk ${fn}.`,
-  `Terbuat dari material ${material}, part ini berfungsi untuk ${fn} selama operasional.`,
-  `Part ini menggunakan material ${material} dan membantu ${fn} saat unit beroperasi.`
+  `Komponen ini terbuat dari material ${material}. ${clean} ini digunakan untuk ${fn} selama operasional.`,
+  `${clean} berbahan ${material} dan berfungsi untuk ${fn} selama operasional.`,
+  `Terbuat dari material ${material}, part ini digunakan untuk ${fn} selama operasional.`,
+  `Material ${material} digunakan pada komponen ini. Fungsinya untuk ${fn} selama operasional.`
  ];
  return [material,options[i%options.length]];
 }
