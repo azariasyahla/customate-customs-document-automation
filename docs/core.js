@@ -8,18 +8,15 @@ function draft(name,i,overrideMaterial=null){
  const materialRule=match(RULEDATA.MATERIAL_RULES);
  const functionRule=match(RULEDATA.FUNCTION_RULES);
  const material=overrideMaterial!==null?overrideMaterial:(materialRule?materialRule[1]:"");
- const fn=functionRule?functionRule[1]:`mendukung fungsi dasar sebagai komponen ${clean}`;
- const role=functionRule&&functionRule.length>3?functionRule[2]:`komponen untuk ${fn}`;
- const detail=functionRule&&functionRule.length>3?functionRule[3]:(functionRule?functionRule[2]:`peran komponen ini mendukung penggunaan unit selama operasional`);
- const intro=material
-  ? `Terbuat dari material ${material} berkualitas tinggi, komponen ${clean} dirancang untuk ${fn}, sehingga ${detail}.`
-  : `Sebagai bagian dari unit, ${clean} dirancang untuk ${fn}, sehingga ${detail}.`;
- const options=[
-  `${intro} ${clean} ini berfungsi sebagai ${role} selama operasional.`,
-  `${intro} Dalam penggunaannya, ${clean} menjadi ${role} selama operasional.`,
-  `${intro} Peran ${clean} sebagai ${role} mendukung penggunaan komponen selama operasional.`
- ];
- return [material,options[i%options.length]];
+ if(!functionRule)return [material,""];
+ const purpose=functionRule[1];
+ const role=functionRule[2];
+ const detail=functionRule[3];
+ const first=material
+  ? `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk ${purpose}.`
+  : `${clean} digunakan untuk ${purpose}.`;
+ const description=`${clean} ini berfungsi sebagai ${role}, sehingga ${detail}.`;
+ return [material,`${first} ${description}`];
 }
 function cells(row){const result=[];for(const c of children(row,'tc')){let span=Number(all(c,W,'gridSpan')[0]?.getAttributeNS(W,'val')||1);for(let j=0;j<span;j++)result.push(c)}return result}
 async function loadWord(bytes){if(bytes.byteLength>40*1024*1024)throw Error('Ukuran dokumen maksimal 40 MB.');const zip=await JSZip.loadAsync(bytes);let total=0;for(const f of Object.values(zip.files)){total+=f._data?.uncompressedSize||0;if(total>180*1024*1024)throw Error('Isi dokumen terlalu besar untuk diproses.');}if(!zip.file('word/document.xml'))throw Error('Pilih dokumen Word (.docx) yang valid.');const xml=await zip.file('word/document.xml').async('string'),d=parse(xml),rels=zip.file('word/_rels/document.xml.rels')?parse(await zip.file('word/_rels/document.xml.rels').async('string')):null;const result=[];for(const [ti,t] of all(d,W,'tbl').entries()){let header;const rows=children(t,'tr');for(let ri=0;ri<rows.length;ri++){const cs=cells(rows[ri]),vs=cs.map(c=>txt(c).trim()),up=vs.map(v=>v.toUpperCase());if(up.includes('PART NUMBER')&&up.includes('DESCRIPTION')&&up.includes('FUNCTION')){header={pn:up.indexOf('PART NUMBER'),name:up.indexOf('DESCRIPTION'),fun:up.indexOf('FUNCTION')};continue}if(!header||new Set(cs).size<3)continue;const pn=vs[header.pn],name=vs[header.name];if(!pn||!name||/detail picture/i.test(pn))continue;let picrow=null,image='';if(rows[ri+1]&&/detail picture/i.test(txt(rows[ri+1]))){picrow=ri+1;const blip=all(rows[picrow],A,'blip')[0],rid=blip?.getAttributeNS(R,'embed'),rel=rels&&Array.from(rels.documentElement.children).find(n=>n.getAttribute('Id')===rid);if(rel&&!rel.getAttribute('TargetMode')){const target=rel.getAttribute('Target');const path=target.startsWith('/')?target.slice(1):'word/'+target;const file=zip.file(path);if(file){const ext=path.split('.').pop().toLowerCase();image='data:image/'+({jpg:'jpeg',svg:'svg+xml'}[ext]||ext)+';base64,'+await file.async('base64')}}}const [material,fn]=draft(name,result.length);result.push({id:result.length,pn,name,function:vs[header.fun]||fn,material,image,table:ti,row:ri,col:header.fun,desc:header.name,picrow,source:''})}}
