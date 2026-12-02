@@ -8,15 +8,16 @@ function draft(name,i,overrideMaterial=null){
  const materialRule=match(RULEDATA.MATERIAL_RULES);
  const functionRule=match(RULEDATA.FUNCTION_RULES);
  const material=overrideMaterial!==null?overrideMaterial:(materialRule?materialRule[1]:"");
- const fn=functionRule?functionRule[1]:`mendukung fungsi dasar sebagai komponen ${clean}`;
+ const fn=functionRule?functionRule[1]:`menjadi bagian dari unit sesuai jenis komponennya`;
+ const context=functionRule?functionRule[2]:`komponen ini mendukung operasional unit sesuai perannya`;
  const options=material?[
-  `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem. ${clean} ini berfungsi untuk ${fn} selama operasional.`,
-  `${clean} terbuat dari material ${material} dan dirancang untuk mendukung fungsi operasional. Selama operasional, komponen ini berfungsi untuk ${fn}.`,
-  `Dengan material ${material}, ${clean} digunakan untuk mendukung kegiatan operasional. Fungsi dasarnya adalah ${fn}.`
+  `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem. ${clean} ini berfungsi untuk ${fn}, sehingga ${context} selama operasional.`,
+  `${clean} terbuat dari material ${material} dan dirancang untuk mendukung fungsi operasional. Komponen ini berfungsi untuk ${fn}; perannya membantu ${context}.`,
+  `Material ${material} digunakan pada ${clean} untuk mendukung fungsi operasional. Secara umum, part ini berfungsi untuk ${fn}, sehingga ${context}.`
  ]:[
-  `${clean} digunakan sebagai bagian dari unit dan mendukung fungsi operasional. Part ini berfungsi untuk ${fn} selama operasional.`,
-  `Sebagai bagian dari unit, ${clean} berfungsi untuk ${fn}. Komponen ini digunakan selama operasional sesuai perannya.`,
-  `${clean} merupakan komponen yang mendukung fungsi operasional unit. Fungsi dasarnya adalah ${fn}.`
+  `${clean} merupakan bagian dari unit yang mendukung fungsi operasional. Part ini berfungsi untuk ${fn}, sehingga ${context} selama operasional.`,
+  `Sebagai bagian dari unit, ${clean} berfungsi untuk ${fn}. Perannya membantu ${context} selama operasional.`,
+  `${clean} digunakan sebagai komponen operasional. Fungsi dasarnya adalah ${fn}, dengan peran ${context}.`
  ];
  return [material,options[i%options.length]];
 }
