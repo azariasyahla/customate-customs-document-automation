@@ -12,12 +12,12 @@ function draft(name,i,overrideMaterial=null){
  const role=functionRule&&functionRule.length>3?functionRule[2]:`komponen untuk ${fn}`;
  const detail=functionRule&&functionRule.length>3?functionRule[3]:(functionRule?functionRule[2]:`peran komponen ini mendukung penggunaan unit selama operasional`);
  const intro=material
-  ? `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem, termasuk untuk ${fn}.`
-  : `${clean} merupakan komponen yang digunakan dalam operasional unit, dengan fungsi untuk ${fn}.`;
+  ? `Terbuat dari material ${material} berkualitas tinggi, komponen ${clean} dirancang untuk ${fn}, sehingga ${detail}.`
+  : `Sebagai bagian dari unit, ${clean} dirancang untuk ${fn}, sehingga ${detail}.`;
  const options=[
-  `${intro} ${clean} ini berfungsi sebagai ${role}, sehingga ${detail} selama operasional.`,
-  `${intro} Dalam penggunaannya, ${clean} berperan sebagai ${role}; peran ini membantu ${detail}.`,
-  `${intro} Secara umum, ${clean} menjadi ${role}, agar ${detail} selama operasional.`
+  `${intro} ${clean} ini berfungsi sebagai ${role} selama operasional.`,
+  `${intro} Dalam penggunaannya, ${clean} menjadi ${role} selama operasional.`,
+  `${intro} Peran ${clean} sebagai ${role} mendukung penggunaan komponen selama operasional.`
  ];
  return [material,options[i%options.length]];
 }
