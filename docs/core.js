@@ -1,21 +1,22 @@
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',A='http://schemas.openxmlformats.org/drawingml/2006/main';
 const children=(n,tag)=>Array.from(n.children).filter(x=>x.localName===tag),all=(n,ns,tag)=>Array.from(n.getElementsByTagNameNS(ns,tag)),txt=n=>all(n,W,'t').map(x=>x.textContent).join(''),parse=s=>{const d=new DOMParser().parseFromString(s,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('Dokumen Word ini belum bisa dibaca. Coba simpan ulang sebagai .docx.');return d},ser=d=>new XMLSerializer().serializeToString(d);
 let sourceZip,sourceXML,sourceParts=[];
-function draft(name,i){
+function draft(name,i,overrideMaterial=null){
  const upper=String(name||"").toUpperCase();
- const clean=String(name||"").trim().replace(/\\s+/g," ");
+ const clean=String(name||"").trim().replace(/\s+/g," ");
  const match=(rules)=>rules.find(([words])=>words.some(word=>upper.includes(word)));
  const materialRule=match(RULEDATA.MATERIAL_RULES);
  const functionRule=match(RULEDATA.FUNCTION_RULES);
- const material=materialRule?materialRule[1]:"";
- const fn=functionRule?functionRule[1]:"menjadi bagian dari unit sesuai jenis komponennya";
- const materialText=material
-  ? `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem.`
-  : `Komponen ini digunakan untuk mendukung fungsi operasional sesuai jenis part-nya.`;
- const options=[
-  `${materialText} ${clean} ini berfungsi untuk ${fn} selama operasional.`,
-  `${clean} ini terbuat dari material ${material||"yang sesuai dengan jenis part"} dan dirancang untuk mendukung fungsi operasional. Dalam unit, part ini berfungsi untuk ${fn} selama operasional.`,
-  `Sebagai bagian dari unit, ${clean} menggunakan material ${material||"yang sesuai dengan jenis part"}. Fungsinya untuk ${fn} selama operasional.`
+ const material=overrideMaterial!==null?overrideMaterial:(materialRule?materialRule[1]:"");
+ const fn=functionRule?functionRule[1]:`mendukung fungsi dasar sebagai komponen ${clean}`;
+ const options=material?[
+  `Terbuat dari material ${material} berkualitas tinggi yang dirancang untuk mendukung fungsi operasional dalam suatu sistem. ${clean} ini berfungsi untuk ${fn} selama operasional.`,
+  `${clean} terbuat dari material ${material} dan dirancang untuk mendukung fungsi operasional. Selama operasional, komponen ini berfungsi untuk ${fn}.`,
+  `Dengan material ${material}, ${clean} digunakan untuk mendukung kegiatan operasional. Fungsi dasarnya adalah ${fn}.`
+ ]:[
+  `${clean} digunakan sebagai bagian dari unit dan mendukung fungsi operasional. Part ini berfungsi untuk ${fn} selama operasional.`,
+  `Sebagai bagian dari unit, ${clean} berfungsi untuk ${fn}. Komponen ini digunakan selama operasional sesuai perannya.`,
+  `${clean} merupakan komponen yang mendukung fungsi operasional unit. Fungsi dasarnya adalah ${fn}.`
  ];
  return [material,options[i%options.length]];
 }
