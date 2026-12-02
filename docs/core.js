@@ -3,25 +3,35 @@ const children=(n,tag)=>Array.from(n.children).filter(x=>x.localName===tag),all=
 let sourceZip,sourceXML,sourceParts=[];
 function draft(name,i){
  const upper=String(name||"").toUpperCase();
- const clean=String(name||"").trim().replace(/\\s+/g," ");
+ const clean=String(name||"").trim().replace(/\s+/g," ");
  const match=(rules)=>rules.find(([words])=>words.some(word=>upper.includes(word)));
  const materialRule=match(RULEDATA.MATERIAL_RULES);
  const functionRule=match(RULEDATA.FUNCTION_RULES);
  const material=materialRule?materialRule[1]:"belum dapat dipastikan";
- const fn=functionRule?functionRule[1]:"menjadi komponen pendukung";
+ const fn=functionRule?functionRule[1]:"";
  let options;
- if(material==="belum dapat dipastikan"){
+ if(material==="belum dapat dipastikan"&&!fn){
+  options=[
+   `Material dan fungsi ${clean} belum dapat dipastikan dari nama part saja.`,
+   `Nama part ${clean} belum cukup untuk memastikan material maupun fungsinya.`
+  ];
+ }else if(material==="belum dapat dipastikan"){
   options=[
    `Material ${clean} belum dapat dipastikan dari namanya. Komponen ini digunakan untuk ${fn}.`,
-   `Dari nama part, material ${clean} belum bisa dipastikan. Fungsinya untuk ${fn}.`
+   `Dari nama part, material ${clean} belum bisa dipastikan. Komponen ini berfungsi untuk ${fn}.`
+  ];
+ }else if(!fn){
+  options=[
+   `Komponen ini terbuat dari material ${material}. Fungsi spesifiknya belum bisa disimpulkan dari nama part.`,
+   `${clean} berbahan ${material}. Nama part belum menjelaskan fungsi spesifiknya.`
   ];
  }else{
   options=[
-   `Terbuat dari material ${material}. ${clean} ini digunakan untuk ${fn}.`,
-   `${clean} ini berbahan ${material} dan berfungsi untuk ${fn}.`,
+   `Komponen ini terbuat dari material ${material} dan digunakan untuk ${fn}.`,
+   `Part berbahan ${material} ini berfungsi untuk ${fn}.`,
+   `${clean} berbahan ${material} dan digunakan untuk ${fn}.`,
    `Komponen berbahan ${material} ini digunakan untuk ${fn}.`,
-   `Materialnya ${material}. Fungsinya untuk ${fn}.`,
-   `${clean} menggunakan material ${material} dan berfungsi untuk ${fn}.`
+   `Terbuat dari ${material}, ${clean} digunakan untuk ${fn}.`
   ];
  }
  return [material,options[i%options.length]];
