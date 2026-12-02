@@ -1,7 +1,31 @@
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',A='http://schemas.openxmlformats.org/drawingml/2006/main';
 const children=(n,tag)=>Array.from(n.children).filter(x=>x.localName===tag),all=(n,ns,tag)=>Array.from(n.getElementsByTagNameNS(ns,tag)),txt=n=>all(n,W,'t').map(x=>x.textContent).join(''),parse=s=>{const d=new DOMParser().parseFromString(s,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('Invalid document XML.');return d},ser=d=>new XMLSerializer().serializeToString(d);
 let sourceZip,sourceXML,sourceParts=[];
-function draft(name,i){let rule=[[], 'metal alloy','menopang kerja komponen lainnya','membantu kerja komponen lainnya','menjaga kelancaran operasional','penggunaan berulang'];for(const r of [...RULEDATA.SPECIFIC_RULES,...RULEDATA.RULES,...RULEDATA.EXTRA_RULES])if(r[0].some(w=>name.toUpperCase().includes(w))){rule=r;break}const [,m,f,o,b,r]=rule,l=name.toLowerCase(),c=l.charAt(0).toUpperCase()+l.slice(1);const starts=[`${c} berbahan ${m} digunakan untuk ${f}.`,`Material ${m} digunakan pada ${l} untuk ${f}.`,`Terbuat dari ${m}, ${l} digunakan untuk ${f}.`,`${c} menggunakan material ${m} untuk ${f}.`,`Berbahan dasar ${m}, ${l} berperan untuk ${f}.`,`Bahan utama ${l} adalah ${m}.`,`${c} dibuat dari material ${m} untuk ${f}.`,`Sebagai komponen untuk ${f}, ${l} menggunakan bahan ${m}.`,`Pada ${l}, material ${m} digunakan sebagai bahan utama.`,`${c} merupakan komponen berbahan ${m} untuk ${f}.`,`Komponen ${l} terbuat dari ${m}.`,`Material ${m} menjadi bahan utama ${l}.`,`Untuk ${f}, ${l} dibuat menggunakan material ${m}.`,`${c} memanfaatkan material ${m} untuk ${f}.`,`Komponen ${l} berbahan ${m} digunakan untuk ${f}.`,`${c} dibuat menggunakan bahan ${m}.`,`${c} tersusun dari material ${m} dan digunakan untuk ${f}.`,`Material pembentuk ${l} adalah ${m}.`,`${c} memakai bahan ${m} untuk ${f}.`,`Dibuat menggunakan ${m}, ${l} berperan untuk ${f}.`];const mid=[`Komponen ini berfungsi untuk ${o} sehingga membantu ${b}.`,`Perannya adalah ${o} agar dapat ${b}.`,`Komponen ini digunakan untuk ${f}. Fungsinya adalah ${o} sehingga membantu ${b}.`,`Fungsi komponen ini adalah ${o}. Peran tersebut membantu ${b}.`,`Komponen ini membantu ${o} sekaligus ${b}.`];const end=[`Ketahanan terhadap ${r} membantu komponen tetap bekerja dengan baik selama digunakan.`,`Ketahanannya terhadap ${r} mendukung keandalan komponen selama pemakaian.`,`Material tersebut mendukung ketahanan komponen terhadap ${r} dalam pemakaian sehari-hari.`,`Ketahanan bahan terhadap ${r} membantu mempertahankan fungsi komponen.`,`Ketahanannya terhadap ${r} turut mendukung kelancaran pengoperasian.`];return [m,starts[i%20]+' '+mid[i%5]+' '+end[Math.floor(i/4)%5]]}
+function draft(name,i){
+ const upper=String(name||"").toUpperCase();
+ const clean=String(name||"").trim().replace(/\\s+/g," ");
+ const match=(rules)=>rules.find(([words])=>words.some(word=>upper.includes(word)));
+ const materialRule=match(RULEDATA.MATERIAL_RULES);
+ const functionRule=match(RULEDATA.FUNCTION_RULES);
+ const material=materialRule?materialRule[1]:"belum dapat dipastikan";
+ const fn=functionRule?functionRule[1]:"menjadi komponen pendukung";
+ let options;
+ if(material==="belum dapat dipastikan"){
+  options=[
+   `Material ${clean} belum dapat dipastikan dari namanya. Komponen ini digunakan untuk ${fn}.`,
+   `Dari nama part, material ${clean} belum bisa dipastikan. Fungsinya untuk ${fn}.`
+  ];
+ }else{
+  options=[
+   `Terbuat dari material ${material}. ${clean} ini digunakan untuk ${fn}.`,
+   `${clean} ini berbahan ${material} dan berfungsi untuk ${fn}.`,
+   `Komponen berbahan ${material} ini digunakan untuk ${fn}.`,
+   `Materialnya ${material}. Fungsinya untuk ${fn}.`,
+   `${clean} menggunakan material ${material} dan berfungsi untuk ${fn}.`
+  ];
+ }
+ return [material,options[i%options.length]];
+}
 function cells(row){const result=[];for(const c of children(row,'tc')){let span=Number(all(c,W,'gridSpan')[0]?.getAttributeNS(W,'val')||1);for(let j=0;j<span;j++)result.push(c)}return result}
 async function loadWord(bytes){if(bytes.byteLength>40*1024*1024)throw Error('Maximum document size: 40 MB.');const zip=await JSZip.loadAsync(bytes);let total=0;for(const f of Object.values(zip.files)){total+=f._data?.uncompressedSize||0;if(total>180*1024*1024)throw Error('Document is too large when expanded.');}if(!zip.file('word/document.xml'))throw Error('Choose a valid .docx document.');const xml=await zip.file('word/document.xml').async('string'),d=parse(xml),rels=zip.file('word/_rels/document.xml.rels')?parse(await zip.file('word/_rels/document.xml.rels').async('string')):null;const result=[];for(const [ti,t] of all(d,W,'tbl').entries()){let header;const rows=children(t,'tr');for(let ri=0;ri<rows.length;ri++){const cs=cells(rows[ri]),vs=cs.map(c=>txt(c).trim()),up=vs.map(v=>v.toUpperCase());if(up.includes('PART NUMBER')&&up.includes('DESCRIPTION')&&up.includes('FUNCTION')){header={pn:up.indexOf('PART NUMBER'),name:up.indexOf('DESCRIPTION'),fun:up.indexOf('FUNCTION')};continue}if(!header||new Set(cs).size<3)continue;const pn=vs[header.pn],name=vs[header.name];if(!pn||!name||/detail picture/i.test(pn))continue;let picrow=null,image='';if(rows[ri+1]&&/detail picture/i.test(txt(rows[ri+1]))){picrow=ri+1;const blip=all(rows[picrow],A,'blip')[0],rid=blip?.getAttributeNS(R,'embed'),rel=rels&&Array.from(rels.documentElement.children).find(n=>n.getAttribute('Id')===rid);if(rel&&!rel.getAttribute('TargetMode')){const target=rel.getAttribute('Target');const path=target.startsWith('/')?target.slice(1):'word/'+target;const file=zip.file(path);if(file){const ext=path.split('.').pop().toLowerCase();image='data:image/'+({jpg:'jpeg',svg:'svg+xml'}[ext]||ext)+';base64,'+await file.async('base64')}}}const [material,fn]=draft(name,result.length);result.push({id:result.length,pn,name,function:vs[header.fun]||fn,material,image,table:ti,row:ri,col:header.fun,desc:header.name,picrow,source:''})}}
 if(!result.length)throw Error('A table containing Part Number, Description, and Function was not found.');sourceZip=zip;sourceXML=xml;sourceParts=result.map(p=>({...p}));return result}
